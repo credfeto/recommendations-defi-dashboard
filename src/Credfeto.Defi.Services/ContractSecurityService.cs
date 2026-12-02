@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
+using Credfeto.Defi.ApiClients.DeFiShield.Interfaces;
 using Credfeto.Defi.ApiClients.GoPlus.Interfaces;
 using Credfeto.Defi.ApiClients.HoneypotIs.Interfaces;
 using Credfeto.Defi.ApiClients.Webacy.Interfaces;
@@ -14,6 +15,7 @@ namespace Credfeto.Defi.Services;
 public sealed class ContractSecurityService
 {
     private readonly ContractSecurityCacheService _cache;
+    private readonly IDeFiShieldClient _deFiShieldClient;
     private readonly IGoPlusClient _goPlusClient;
     private readonly IHoneypotIsClient _honeypotIsClient;
     private readonly ProxyResolverService _proxyResolver;
@@ -23,6 +25,7 @@ public sealed class ContractSecurityService
         IGoPlusClient goPlusClient,
         IHoneypotIsClient honeypotIsClient,
         IWebacyRiskClient webacyRiskClient,
+        IDeFiShieldClient deFiShieldClient,
         ContractSecurityCacheService cache,
         ProxyResolverService proxyResolver
     )
@@ -30,6 +33,7 @@ public sealed class ContractSecurityService
         this._goPlusClient = goPlusClient;
         this._honeypotIsClient = honeypotIsClient;
         this._webacyRiskClient = webacyRiskClient;
+        this._deFiShieldClient = deFiShieldClient;
         this._cache = cache;
         this._proxyResolver = proxyResolver;
     }
@@ -69,12 +73,27 @@ public sealed class ContractSecurityService
                 toInfo: (addr, raw) => WebacyRawToInfo(chain: chain, address: addr, raw: raw),
                 setCached: this._cache.SetWebacyAsync,
                 cancellationToken: cancellationToken
+            ),
+            GetSingleSourceResultsAsync<DeFiShieldResult>(
+                addresses: addresses,
+                getCached: (addr, ct) =>
+                    this._cache.GetDeFiShieldAsync(chain: chain, address: addr, cancellationToken: ct),
+                fetch: (stale, ct) =>
+                    this._deFiShieldClient.FetchContractSecurityAsync(
+                        chain: chain,
+                        addresses: stale,
+                        cancellationToken: ct
+                    ),
+                toInfo: (addr, raw) => DeFiShieldRawToInfo(chain: chain, address: addr, raw: raw),
+                setCached: this._cache.SetDeFiShieldAsync,
+                cancellationToken: cancellationToken
             )
         );
 
         // Every source's rows are kept side by side: interpreting agreement or disagreement is left to callers.
         combined[0].AddRange(combined[1]);
         combined[0].AddRange(combined[2]);
+        combined[0].AddRange(combined[3]);
 
         return combined[0];
     }
@@ -287,6 +306,20 @@ public sealed class ContractSecurityService
             Address = address,
             Source = ContractSecuritySource.Webacy,
             RiskScore = raw.RiskScore,
+            RiskLevel = raw.RiskLevel,
+            IssueCount = raw.IssueCount,
+            HighRiskIssueCount = raw.HighRiskIssueCount,
+            MediumRiskIssueCount = raw.MediumRiskIssueCount,
+        };
+    }
+
+    private static ContractSecurityInfo DeFiShieldRawToInfo(string chain, string address, DeFiShieldResult raw)
+    {
+        return new ContractSecurityInfo
+        {
+            Chain = chain,
+            Address = address,
+            Source = ContractSecuritySource.DeFiShield,
             RiskLevel = raw.RiskLevel,
             IssueCount = raw.IssueCount,
             HighRiskIssueCount = raw.HighRiskIssueCount,
