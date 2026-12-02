@@ -54,7 +54,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Honeypot.is contract security data source - cross-checks GoPlus results via buy/sell simulation
 - DefiLlama Stablecoins data source for depeg monitoring, merged with Chainlink/CoinGecko (#253)
 - Webacy risk data source for contract security (#251), merged with GoPlus and Honeypot.is results
-- De.Fi Shield contract security data source (#250)
+- De.Fi Shield contract security data source for Ethereum, BSC and Polygon (#250)
 
 ### Fixed
 - Docker container "cannot find module @shared" runtime error, fixed by restructuring shared types
