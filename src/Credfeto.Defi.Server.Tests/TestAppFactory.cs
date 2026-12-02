@@ -12,6 +12,8 @@ internal static class TestAppFactory
 
     public const string TEST_WEBACY_API_KEY = "test-webacy-api-key";
 
+    public const string TEST_DEFISHIELD_API_KEY = "test-defishield-api-key";
+
     public static WebApplication BuildApp()
     {
         return BuildApp(TestConnectionStrings.FakeSqlServer);
@@ -33,6 +35,7 @@ internal static class TestAppFactory
                 ["Rpc:Bsc"] = string.Empty,
                 ["CoinGecko:ApiKey"] = TEST_COINGECKO_API_KEY,
                 ["Webacy:ApiKey"] = TEST_WEBACY_API_KEY,
+                ["DeFiShield:ApiKey"] = TEST_DEFISHIELD_API_KEY,
             }
         );
 

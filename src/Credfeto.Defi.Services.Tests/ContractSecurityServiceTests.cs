@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Credfeto.Defi.ApiClients.DeFiShield.Interfaces;
 using Credfeto.Defi.ApiClients.GoPlus;
 using Credfeto.Defi.ApiClients.HoneypotIs.Interfaces;
 using Credfeto.Defi.ApiClients.Webacy.Interfaces;
@@ -120,13 +121,15 @@ public sealed class ContractSecurityServiceTests : TestBase
         GoPlusClient goPlusClient,
         ProxyResolverService proxyResolver,
         IHoneypotIsClient? honeypotIsClient = null,
-        IWebacyRiskClient? webacyRiskClient = null
+        IWebacyRiskClient? webacyRiskClient = null,
+        IDeFiShieldClient? deFiShieldClient = null
     )
     {
         return new ContractSecurityService(
             goPlusClient: goPlusClient,
             honeypotIsClient: honeypotIsClient ?? NoOpHoneypotIsClientFactory.Create(),
             webacyRiskClient: webacyRiskClient ?? NoOpWebacyRiskClientFactory.Create(),
+            deFiShieldClient: deFiShieldClient ?? NoOpDeFiShieldClientFactory.Create(),
             cache: this._cacheService,
             proxyResolver: proxyResolver
         );
@@ -655,6 +658,148 @@ public sealed class ContractSecurityServiceTests : TestBase
         await webacyRiskClient
             .Received(1)
             .FetchTokenRiskAsync(Arg.Any<string>(), Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetContractSecurityForAddressesAsync_DeFiShieldCacheMiss_FetchesAndReturnsRiskFieldsAsync()
+    {
+        const string ADDRESS = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
+
+        this._database.WithReturn<GoPlusTokenSecurityRow?>(BuildRow("Ethereum", ADDRESS, isProxy: false));
+
+        using FakeHttpHandler handler = new(new HttpResponseMessage(HttpStatusCode.OK));
+        using HttpClient httpClient = new(handler);
+
+        IDeFiShieldClient deFiShieldClient = GetSubstitute<IDeFiShieldClient>();
+        deFiShieldClient
+            .FetchContractSecurityAsync(
+                Arg.Any<string>(),
+                Arg.Any<IReadOnlyList<string>>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(
+                new Dictionary<string, DeFiShieldResult>(StringComparer.OrdinalIgnoreCase)
+                {
+                    [ADDRESS] = new()
+                    {
+                        RiskLevel = "High",
+                        IssueCount = 5,
+                        HighRiskIssueCount = 2,
+                        MediumRiskIssueCount = 1,
+                    },
+                }
+            );
+
+        ContractSecurityService service = this.CreateService(
+            goPlusClient: CreateGoPlusClient(httpClient),
+            proxyResolver: CreateNoOpProxyResolver(),
+            deFiShieldClient: deFiShieldClient
+        );
+
+        IReadOnlyList<ContractSecurityInfo> result = await service.GetContractSecurityForAddressesAsync(
+            chain: "Ethereum",
+            addresses: [ADDRESS],
+            cancellationToken: this.CancellationToken()
+        );
+
+        Assert.Equal(expected: 2, actual: result.Count);
+
+        ContractSecurityInfo deFiShieldInfo = Assert.Single(result, info =>
+            string.Equals(info.Source, ContractSecuritySource.DeFiShield, StringComparison.Ordinal)
+        );
+        Assert.Equal(expected: "Ethereum", actual: deFiShieldInfo.Chain);
+        Assert.Equal(expected: ADDRESS, actual: deFiShieldInfo.Address);
+        Assert.Equal(expected: "High", actual: deFiShieldInfo.RiskLevel);
+        Assert.Equal(expected: 5, actual: deFiShieldInfo.IssueCount);
+        Assert.Equal(expected: 2, actual: deFiShieldInfo.HighRiskIssueCount);
+        Assert.Equal(expected: 1, actual: deFiShieldInfo.MediumRiskIssueCount);
+    }
+
+    [Fact]
+    public async Task GetContractSecurityForAddressesAsync_DeFiShieldCacheHit_DoesNotCallDeFiShieldClientAsync()
+    {
+        const string ADDRESS = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
+
+        this._database.WithReturn<GoPlusTokenSecurityRow?>(BuildRow("Ethereum", ADDRESS, isProxy: false));
+        this._database.WithReturn<DeFiShieldContractSecurityRow?>(BuildDeFiShieldRow(ADDRESS, riskLevel: "Medium"));
+
+        using FakeHttpHandler handler = new(new HttpResponseMessage(HttpStatusCode.OK));
+        using HttpClient httpClient = new(handler);
+        IDeFiShieldClient deFiShieldClient = NoOpDeFiShieldClientFactory.Create();
+
+        ContractSecurityService service = this.CreateService(
+            goPlusClient: CreateGoPlusClient(httpClient),
+            proxyResolver: CreateNoOpProxyResolver(),
+            deFiShieldClient: deFiShieldClient
+        );
+
+        IReadOnlyList<ContractSecurityInfo> result = await service.GetContractSecurityForAddressesAsync(
+            chain: "Ethereum",
+            addresses: [ADDRESS],
+            cancellationToken: this.CancellationToken()
+        );
+
+        ContractSecurityInfo deFiShieldInfo = Assert.Single(result, info =>
+            string.Equals(info.Source, ContractSecuritySource.DeFiShield, StringComparison.Ordinal)
+        );
+        Assert.Equal(expected: "Medium", actual: deFiShieldInfo.RiskLevel);
+        await deFiShieldClient
+            .DidNotReceive()
+            .FetchContractSecurityAsync(
+                Arg.Any<string>(),
+                Arg.Any<IReadOnlyList<string>>(),
+                Arg.Any<CancellationToken>()
+            );
+    }
+
+    [Fact]
+    public async Task GetContractSecurityForAddressesAsync_DeFiShieldReturnsNoData_NoDeFiShieldRowReturnedAsync()
+    {
+        const string ADDRESS = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
+
+        this._database.WithReturn<GoPlusTokenSecurityRow?>(BuildRow("Ethereum", ADDRESS, isProxy: false));
+
+        using FakeHttpHandler handler = new(new HttpResponseMessage(HttpStatusCode.OK));
+        using HttpClient httpClient = new(handler);
+        IDeFiShieldClient deFiShieldClient = NoOpDeFiShieldClientFactory.Create();
+
+        ContractSecurityService service = this.CreateService(
+            goPlusClient: CreateGoPlusClient(httpClient),
+            proxyResolver: CreateNoOpProxyResolver(),
+            deFiShieldClient: deFiShieldClient
+        );
+
+        IReadOnlyList<ContractSecurityInfo> result = await service.GetContractSecurityForAddressesAsync(
+            chain: "Ethereum",
+            addresses: [ADDRESS],
+            cancellationToken: this.CancellationToken()
+        );
+
+        Assert.DoesNotContain(result, info =>
+            string.Equals(info.Source, ContractSecuritySource.DeFiShield, StringComparison.Ordinal)
+        );
+        await deFiShieldClient
+            .Received(1)
+            .FetchContractSecurityAsync(
+                Arg.Any<string>(),
+                Arg.Any<IReadOnlyList<string>>(),
+                Arg.Any<CancellationToken>()
+            );
+    }
+
+    private static DeFiShieldContractSecurityRow BuildDeFiShieldRow(string address, string? riskLevel)
+    {
+        return new DeFiShieldContractSecurityRow(
+            Chain: "Ethereum",
+            Address: address,
+            RiskLevel: riskLevel,
+            IssueCount: 0,
+            HighRiskIssueCount: 0,
+            MediumRiskIssueCount: 0,
+            DateCreated: FixedNow - TimeSpan.FromHours(1),
+            DateUpdated: FixedNow - TimeSpan.FromHours(1),
+            DataDate: null
+        );
     }
 
     private static WebacyTokenRiskRow BuildWebacyRow(string address, double? riskScore)
