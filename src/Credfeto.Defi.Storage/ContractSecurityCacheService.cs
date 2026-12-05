@@ -192,6 +192,51 @@ public sealed class ContractSecurityCacheService
         );
     }
 
+    public async ValueTask<ContractSecurityInfo?> GetDeFiShieldAsync(
+        string chain,
+        string address,
+        CancellationToken cancellationToken
+    )
+    {
+        DateTimeOffset now = this._timeProvider.GetUtcNow();
+
+        DeFiShieldContractSecurityRow? row = await this._database.ExecuteAsync(
+            action: (c, ct) =>
+                DeFiShieldDatabase.ContractSecurity_GetByChainAndAddressAsync(
+                    connection: c,
+                    chain: chain,
+                    address: address.ToLowerInvariant(),
+                    cancellationToken: ct
+                ),
+            cancellationToken: cancellationToken
+        );
+
+        if (row is null || now - row.DateUpdated >= SecurityTtl)
+        {
+            return null;
+        }
+
+        return MapToModel(row);
+    }
+
+    public ValueTask SetDeFiShieldAsync(ContractSecurityInfo info, CancellationToken cancellationToken)
+    {
+        DeFiShieldContractSecuritySyncRow row = new(
+            Chain: info.Chain,
+            Address: info.Address,
+            RiskLevel: info.RiskLevel,
+            IssueCount: info.IssueCount,
+            HighRiskIssueCount: info.HighRiskIssueCount,
+            MediumRiskIssueCount: info.MediumRiskIssueCount
+        );
+
+        return this._database.ExecuteAsync(
+            action: (c, ct) =>
+                DeFiShieldDatabase.ContractSecurity_SyncAsync(connection: c, rows: [row], cancellationToken: ct),
+            cancellationToken: cancellationToken
+        );
+    }
+
     private static ContractSecurityInfo MapToModel(GoPlusTokenSecurityRow row)
     {
         return new ContractSecurityInfo
@@ -235,6 +280,20 @@ public sealed class ContractSecurityCacheService
             Address = row.Address,
             Source = ContractSecuritySource.Webacy,
             RiskScore = row.RiskScore,
+            RiskLevel = row.RiskLevel,
+            IssueCount = row.IssueCount,
+            HighRiskIssueCount = row.HighRiskIssueCount,
+            MediumRiskIssueCount = row.MediumRiskIssueCount,
+        };
+    }
+
+    private static ContractSecurityInfo MapToModel(DeFiShieldContractSecurityRow row)
+    {
+        return new ContractSecurityInfo
+        {
+            Chain = row.Chain,
+            Address = row.Address,
+            Source = ContractSecuritySource.DeFiShield,
             RiskLevel = row.RiskLevel,
             IssueCount = row.IssueCount,
             HighRiskIssueCount = row.HighRiskIssueCount,

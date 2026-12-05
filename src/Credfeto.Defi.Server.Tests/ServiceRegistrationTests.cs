@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Credfeto.Defi.ApiClients.CoinGecko;
+using Credfeto.Defi.ApiClients.DeFiShield;
 using Credfeto.Defi.ApiClients.Webacy;
 using Credfeto.Defi.Services;
 using Credfeto.Defi.Storage;
@@ -65,6 +66,16 @@ public sealed class ServiceRegistrationTests : TestBase
         IOptions<WebacyOptions> options = app.Services.GetRequiredService<IOptions<WebacyOptions>>();
 
         Assert.Equal(expected: TestAppFactory.TEST_WEBACY_API_KEY, actual: options.Value.ApiKey);
+    }
+
+    [Fact]
+    public void AddDefiServices_BindsDeFiShieldOptionsFromConfiguration()
+    {
+        using WebApplication app = TestAppFactory.BuildApp();
+
+        IOptions<DeFiShieldOptions> options = app.Services.GetRequiredService<IOptions<DeFiShieldOptions>>();
+
+        Assert.Equal(expected: TestAppFactory.TEST_DEFISHIELD_API_KEY, actual: options.Value.ApiKey);
     }
 
     [Fact]

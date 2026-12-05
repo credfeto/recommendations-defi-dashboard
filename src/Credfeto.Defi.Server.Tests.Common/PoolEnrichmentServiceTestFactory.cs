@@ -69,6 +69,7 @@ public sealed class PoolEnrichmentServiceTestFactory : TestBase
             goPlusClient: goPlusClient,
             honeypotIsClient: honeypotIsClient,
             webacyRiskClient: webacyRiskClient,
+            deFiShieldClient: NoOpDeFiShieldClientFactory.Create(),
             cache: this._securityCache,
             proxyResolver: proxyResolver
         );
