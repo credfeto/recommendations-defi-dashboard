@@ -104,6 +104,7 @@ public sealed class DefiMcpToolsTests : TestBase
             goPlusClient: goPlusClient,
             honeypotIsClient: honeypotIsClient,
             webacyRiskClient: webacyRiskClient,
+            deFiShieldClient: NoOpDeFiShieldClientFactory.Create(),
             cache: this._securityCache,
             proxyResolver: proxyResolver
         );
