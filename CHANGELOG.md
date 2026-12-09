@@ -128,13 +128,13 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Normalised MSBuild path separators to '/'
 - Removed redundant EnableMicrosoftExtensionsConfigurationBinderSourceGenerator property
 - Docker Compose watchtower removes old images after updating and uses cron-style WATCHTOWER_SCHEDULE
-- SDK - Updated DotNet SDK to 11.0.100
 - Server Docker runtime image moved to Ubuntu 26.04, with a --self-test build step (#446)
 - Projects now target .NET 11 with runtime-async; shared-framework package references removed (#443)
 - Microsoft.Extensions.Http, Microsoft.AspNetCore.OpenApi and Hosting.Systemd updated to 11.0.0 (#443)
 - Docker runtime image moved to runtime-deps 11.0-resolute, and docs updated for .NET 11 (#443)
 - ApiCacheService.IsFreshAsync now takes and honours a cancellation token (#454)
 - Server entry points now take a cancellation token; cancelling it stops the server cleanly (#443)
+- SDK - Updated DotNet SDK to 11.0.101
 
 ### Deprecated
 ### Removed
