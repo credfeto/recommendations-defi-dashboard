@@ -40,7 +40,7 @@
     <ProjectReference Include="../Credfeto.Defi.Services/Credfeto.Defi.Services.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="1.3.0" IncludeAssets="compile;runtime" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" IncludeAssets="compile;runtime" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AsyncFixer" Version="2.1.0" PrivateAssets="All" ExcludeAssets="runtime" />
