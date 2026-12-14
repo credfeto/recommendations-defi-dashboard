@@ -136,6 +136,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - ApiCacheService.IsFreshAsync now takes and honours a cancellation token (#454)
 - Server entry points now take a cancellation token; cancelling it stops the server cleanly (#443)
 - SDK - Updated DotNet SDK to 11.0.101
+- Updated MSBuild.Sdk.SqlProj from 4.4.0 to 5.0.0, fixing the SQLPROJ0002 build error
 
 ### Deprecated
 ### Removed
