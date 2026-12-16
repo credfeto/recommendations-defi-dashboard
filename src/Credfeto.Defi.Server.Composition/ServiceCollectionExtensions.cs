@@ -5,6 +5,8 @@ using Credfeto.Defi.ApiClients.CoinGecko;
 using Credfeto.Defi.ApiClients.CoinGecko.Interfaces;
 using Credfeto.Defi.ApiClients.DefiLlama;
 using Credfeto.Defi.ApiClients.DefiLlama.Interfaces;
+using Credfeto.Defi.ApiClients.DeFiShield;
+using Credfeto.Defi.ApiClients.DeFiShield.Interfaces;
 using Credfeto.Defi.ApiClients.GoPlus;
 using Credfeto.Defi.ApiClients.GoPlus.Interfaces;
 using Credfeto.Defi.ApiClients.HoneypotIs;
@@ -21,8 +23,8 @@ namespace Credfeto.Defi.Server.Composition;
 
 public static class ServiceCollectionExtensions
 {
-    // Callers must also call AddStorage() and bind RpcConfig, CoinGeckoOptions and WebacyOptions: the services
-    // registered here depend on them but none is registered by this method.
+    // Callers must also call AddStorage() and bind RpcConfig, CoinGeckoOptions, WebacyOptions and DeFiShieldOptions:
+    // the services registered here depend on them but none is registered by this method.
     public static IServiceCollection AddDefiBusinessServices(this IServiceCollection services)
     {
         return services
@@ -44,6 +46,14 @@ public static class ServiceCollectionExtensions
                         options: serviceProvider.GetRequiredService<IOptions<WebacyOptions>>().Value
                     )
             )
+            .Services.AddHttpClient(nameof(DeFiShieldClient))
+            .ConfigureHttpClient(
+                static (serviceProvider, client) =>
+                    DeFiShieldHttpClientConfiguration.Configure(
+                        client: client,
+                        options: serviceProvider.GetRequiredService<IOptions<DeFiShieldOptions>>().Value
+                    )
+            )
             .Services.AddSingleton<IDefiLlamaPoolsClient, DefiLlamaPoolsClient>()
             .AddSingleton<IDefiLlamaHacksClient, DefiLlamaHacksClient>()
             .AddSingleton<IDefiLlamaProtocolsClient, DefiLlamaProtocolsClient>()
@@ -54,6 +64,7 @@ public static class ServiceCollectionExtensions
             .AddSingleton<IGoPlusClient, GoPlusClient>()
             .AddSingleton<IHoneypotIsClient, HoneypotIsClient>()
             .AddSingleton<IWebacyRiskClient, WebacyRiskClient>()
+            .AddSingleton<IDeFiShieldClient, DeFiShieldClient>()
             .AddSingleton<ProxyResolverService>()
             .AddSingleton<ContractSecurityService>()
             .AddSingleton<PoolEnrichmentService>()

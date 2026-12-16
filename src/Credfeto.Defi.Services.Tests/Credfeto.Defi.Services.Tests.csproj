@@ -35,6 +35,7 @@
   </PropertyGroup>
   <Import Project="$(SolutionDir)UnitTests.props" Condition="Exists('$(SolutionDir)UnitTests.props')" />
   <ItemGroup>
+    <ProjectReference Include="../Credfeto.Defi.ApiClients.DeFiShield.Interfaces/Credfeto.Defi.ApiClients.DeFiShield.Interfaces.csproj" />
     <ProjectReference Include="../Credfeto.Defi.ApiClients.GoPlus.Interfaces/Credfeto.Defi.ApiClients.GoPlus.Interfaces.csproj" />
     <ProjectReference Include="../Credfeto.Defi.ApiClients.GoPlus/Credfeto.Defi.ApiClients.GoPlus.csproj" />
     <ProjectReference Include="../Credfeto.Defi.ApiClients.HoneypotIs.Interfaces/Credfeto.Defi.ApiClients.HoneypotIs.Interfaces.csproj" />

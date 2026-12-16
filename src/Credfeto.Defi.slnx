@@ -9,6 +9,9 @@
     <Project Path="Credfeto.Defi.ApiClients.DefiLlama.Interfaces/Credfeto.Defi.ApiClients.DefiLlama.Interfaces.csproj" />
     <Project Path="Credfeto.Defi.ApiClients.DefiLlama.Tests/Credfeto.Defi.ApiClients.DefiLlama.Tests.csproj" />
     <Project Path="Credfeto.Defi.ApiClients.DefiLlama/Credfeto.Defi.ApiClients.DefiLlama.csproj" />
+    <Project Path="Credfeto.Defi.ApiClients.DeFiShield.Interfaces/Credfeto.Defi.ApiClients.DeFiShield.Interfaces.csproj" />
+    <Project Path="Credfeto.Defi.ApiClients.DeFiShield.Tests/Credfeto.Defi.ApiClients.DeFiShield.Tests.csproj" />
+    <Project Path="Credfeto.Defi.ApiClients.DeFiShield/Credfeto.Defi.ApiClients.DeFiShield.csproj" />
     <Project Path="Credfeto.Defi.ApiClients.GoPlus.Interfaces/Credfeto.Defi.ApiClients.GoPlus.Interfaces.csproj" />
     <Project Path="Credfeto.Defi.ApiClients.GoPlus.Tests/Credfeto.Defi.ApiClients.GoPlus.Tests.csproj" />
     <Project Path="Credfeto.Defi.ApiClients.GoPlus/Credfeto.Defi.ApiClients.GoPlus.csproj" />

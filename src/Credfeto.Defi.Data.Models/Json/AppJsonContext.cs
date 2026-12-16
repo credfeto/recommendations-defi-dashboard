@@ -44,6 +44,8 @@ namespace Credfeto.Defi.Data.Models.Json;
 [JsonSerializable(typeof(GoPlusTokenResult))]
 [JsonSerializable(typeof(HoneypotIsResponse))]
 [JsonSerializable(typeof(WebacyAddressResponse))]
+[JsonSerializable(typeof(DeFiShieldScannerRequest))]
+[JsonSerializable(typeof(DeFiShieldScannerResponse))]
 [JsonSerializable(typeof(string[]))]
 [JsonSerializable(typeof(IReadOnlyList<string>))]
 [JsonSerializable(typeof(ChainlinkPriceFeed))]
