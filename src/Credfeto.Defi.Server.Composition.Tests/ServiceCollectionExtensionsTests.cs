@@ -5,6 +5,8 @@ using Credfeto.Defi.ApiClients.Chainlink.Interfaces;
 using Credfeto.Defi.ApiClients.CoinGecko;
 using Credfeto.Defi.ApiClients.CoinGecko.Interfaces;
 using Credfeto.Defi.ApiClients.DefiLlama.Interfaces;
+using Credfeto.Defi.ApiClients.DeFiShield;
+using Credfeto.Defi.ApiClients.DeFiShield.Interfaces;
 using Credfeto.Defi.ApiClients.GoPlus.Interfaces;
 using Credfeto.Defi.ApiClients.HoneypotIs.Interfaces;
 using Credfeto.Defi.ApiClients.Pendle.Interfaces;
@@ -35,6 +37,7 @@ public sealed class ServiceCollectionExtensionsTests : DependencyInjectionTestsB
             .Services.AddOptions<RpcConfig>()
             .Services.AddOptions<CoinGeckoOptions>()
             .Services.AddOptions<WebacyOptions>()
+            .Services.AddOptions<DeFiShieldOptions>()
             .Services.AddStorage()
             .AddDefiBusinessServices();
     }
@@ -132,6 +135,50 @@ public sealed class ServiceCollectionExtensionsTests : DependencyInjectionTestsB
     }
 
     [Fact]
+    public async Task DeFiShieldHttpClientWithApiKeySendsApiKeyHeaderAsync()
+    {
+        await using ServiceProvider serviceProvider = BuildDeFiShieldServiceProvider("defishield-key");
+        using HttpClient client = CreateDeFiShieldHttpClient(serviceProvider);
+
+        Assert.True(
+            client.DefaultRequestHeaders.TryGetValues(
+                name: DeFiShieldHttpClientConfiguration.API_KEY_HEADER,
+                values: out IEnumerable<string>? values
+            ),
+            userMessage: "De.Fi Shield API key header should be present"
+        );
+        Assert.Equal(expected: "defishield-key", actual: Assert.Single(values));
+    }
+
+    [Fact]
+    public async Task DeFiShieldHttpClientWithoutApiKeyOmitsApiKeyHeaderAsync()
+    {
+        await using ServiceProvider serviceProvider = BuildDeFiShieldServiceProvider(string.Empty);
+        using HttpClient client = CreateDeFiShieldHttpClient(serviceProvider);
+
+        Assert.False(
+            client.DefaultRequestHeaders.Contains(DeFiShieldHttpClientConfiguration.API_KEY_HEADER),
+            userMessage: "De.Fi Shield API key header should be absent"
+        );
+    }
+
+    private static ServiceProvider BuildDeFiShieldServiceProvider(string apiKey)
+    {
+        ServiceCollection services = new();
+        _ = services
+            .AddOptions<DeFiShieldOptions>()
+            .Configure(opts => opts.ApiKey = apiKey)
+            .Services.AddDefiBusinessServices();
+
+        return services.BuildServiceProvider();
+    }
+
+    private static HttpClient CreateDeFiShieldHttpClient(ServiceProvider serviceProvider)
+    {
+        return serviceProvider.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(DeFiShieldClient));
+    }
+
+    [Fact]
     public void DefiLlamaPoolsClientIsRegistered()
     {
         this.RequireService<IDefiLlamaPoolsClient>();
@@ -189,6 +236,12 @@ public sealed class ServiceCollectionExtensionsTests : DependencyInjectionTestsB
     public void WebacyRiskClientIsRegistered()
     {
         this.RequireService<IWebacyRiskClient>();
+    }
+
+    [Fact]
+    public void DeFiShieldClientIsRegistered()
+    {
+        this.RequireService<IDeFiShieldClient>();
     }
 
     [Fact]
