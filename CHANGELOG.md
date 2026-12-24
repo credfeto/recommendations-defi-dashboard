@@ -12,26 +12,26 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
-- **`docs/api.http`** — VS Code REST Client examples for all REST API endpoints and pool types
+- **`docs/api.http`** - VS Code REST Client examples for all REST API endpoints and pool types
 
-- **`docker-compose.yml`** — local deployment config for the `defi` service plus `watchtower`
-- **GitHub Actions docker.yml workflow** — builds and pushes `credfeto/defi:latest` on push to `main`
-- **`DB_DIR` environment variable** — makes the SQLite cache database path configurable
+- **`docker-compose.yml`** - local deployment config for the `defi` service plus `watchtower`
+- **GitHub Actions docker.yml workflow** - builds and pushes `credfeto/defi:latest` on push to `main`
+- **`DB_DIR` environment variable** - makes the SQLite cache database path configurable
 
-- **Stablecoin depeg monitoring** — stablecoin pools show ⚠️ (>0.5%) or 🚨 (>2%) depeg badges
-- **Depeg check extended to all pools via underlyingTokens** — pools with any depeg alert are excluded
-- **CoinGecko stablecoins API service** — fetches all stablecoin prices, cached in SQLite for 1 hour
-- **`DepegAlert` shared type** — new interface in `@shared` describing a token's depeg status
-- **Depeg service** — `depeg.service.ts` for symbol-to-price lookup and threshold evaluation
-- **Data source column** — each pool row now shows whether data originates from DefiLlama or Pendle
-- **Exploit risk column** — pools matched against DefiLlama hacks show a ⚠️ badge and incident details
-- **Protocol page links** — the Project column links to the pool on its source platform
-- **`HackInfo` shared type** — new interface in `@shared` for exploit incident data
+- **Stablecoin depeg monitoring** - stablecoin pools show ⚠️ (>0.5%) or 🚨 (>2%) depeg badges
+- **Depeg check extended to all pools via underlyingTokens** - pools with any depeg alert are excluded
+- **CoinGecko stablecoins API service** - fetches all stablecoin prices, cached in SQLite for 1 hour
+- **`DepegAlert` shared type** - new interface in `@shared` describing a token's depeg status
+- **Depeg service** - `depeg.service.ts` for symbol-to-price lookup and threshold evaluation
+- **Data source column** - each pool row now shows whether data originates from DefiLlama or Pendle
+- **Exploit risk column** - pools matched against DefiLlama hacks show a ⚠️ badge and incident details
+- **Protocol page links** - the Project column links to the pool on its source platform
+- **`HackInfo` shared type** - new interface in `@shared` for exploit incident data
 - JSON Schema validation and response serialization for all Fastify API routes via schemas.ts
 - GitHub Actions CI workflows for tests, build, and code quality checks
 - PR description template and workflow to initialize and update draft pull request descriptions
 - Auto-generate empty PR descriptions using GitHub Models API (gpt-4o-mini), refreshed on new commits
-- Warm API cache on startup — missing or stale entries are fetched in the background without blocking
+- Warm API cache on startup - missing or stale entries are fetched in the background without blocking
 - Add MCP server exposing get_pool_types, get_pools, and check_contract_security tools
 - Add unit tests, e2e tests, and JSON-RPC examples for the MCP server
 - Credfeto.Defi.Storage: SQL Server storage layer with DACPAC schema and DBUp migrations
@@ -92,19 +92,19 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Bump @emnapi/runtime from 1.9.1 to 1.9.2
 - Bump caniuse-lite from 1.0.30001782 to 1.0.30001784
 - **Server restructured** into distinct layers:
-  - `api/` — third-party API clients (DefiLlama pools and hacks, Pendle markets)
-  - `db/` — SQLite persistent cache (`cache.db.ts`) via `better-sqlite3`
-  - `services/` — business logic (`pools.service.ts`, `hacks.service.ts`, `pool-url.service.ts`)
-  - `utils/` — shared utilities (`slug.utils.ts`)
-  - `server/` — HTTP routing only (`server-fastify.ts`)
-- **Pool URL generation moved to server** — the `url` field is computed in `pool-url.service.ts`
-- **Persistent API cache** — third-party data is cached in SQLite and survives server restarts
+  - `api/` - third-party API clients (DefiLlama pools and hacks, Pendle markets)
+  - `db/` - SQLite persistent cache (`cache.db.ts`) via `better-sqlite3`
+  - `services/` - business logic (`pools.service.ts`, `hacks.service.ts`, `pool-url.service.ts`)
+  - `utils/` - shared utilities (`slug.utils.ts`)
+  - `server/` - HTTP routing only (`server-fastify.ts`)
+- **Pool URL generation moved to server** - the `url` field is computed in `pool-url.service.ts`
+- **Persistent API cache** - third-party data is cached in SQLite and survives server restarts
 - Sorting by APY descending then TVL
 - Enable HTTP response caching (15s TTL, stale-while-revalidate) and brotli/gzip via @fastify/compress
 - Replace react-scripts (CRA) and craco with Vite, eliminating webpack-dev-server deprecation warnings
 - MCP server mounted on existing Fastify server at POST /mcp (Streamable HTTP, stateless)
 - docker: build runs on all branches; push to registry only on main
-- Server rewritten in .NET 10 (native AOT) — ASP.NET Core/Kestrel replaces Node.js, nginx, client
+- Server rewritten in .NET 10 (native AOT) - ASP.NET Core/Kestrel replaces Node.js, nginx, client
 - Simplified Dockerfile to single-stage runtime image; removed docker-entrypoint.sh
 - Reorganised solution file into logical folders (Apis, MCP, Models, Server, Services, Storage)
 - ContractSecurityInfo boolean fields changed from double? to bool?
@@ -135,11 +135,12 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - ApiCacheService.IsFreshAsync now takes and honours a cancellation token (#454)
 - Server entry points now take a cancellation token; cancelling it stops the server cleanly (#443)
 - SDK - Updated DotNet SDK to 11.0.101
+- Updated MSBuild.Sdk.SqlProj from 4.4.0 to 5.0.0, fixing the SQLPROJ0002 build error
 
 ### Deprecated
 ### Removed
 - Removed husky pre-commit hooks
-- Client package and nginx — server handles TLS directly via self-signed cert on port 443
+- Client package and nginx - server handles TLS directly via self-signed cert on port 443
 - Credfeto.Defi.Database: SQLite cache replaced by SQL Server storage
 
 ### Deployment Changes
